@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const directory = resolve(process.env.MY_LIFE_HUB_DATA_DIR || ".hub-data");
@@ -26,10 +26,30 @@ function write(kind, id, value) {
 
 const local = {
   credential: (id) => read("account", id),
+  findEmail(email) {
+    if (!existsSync(directory)) return null;
+    for (const name of readdirSync(directory)) {
+      const id = name.match(/^account-([a-f0-9]{64})\.json$/)?.[1];
+      if (!id) continue;
+      const account = this.credential(id);
+      if (account.email === email) return { ...account, id };
+    }
+    return null;
+  },
   register(id, value) {
-    if (read("account", id)) return false;
+    if (this.findEmail(value.email)) return false;
     write("account", id, value);
     return true;
+  },
+  editAccount(id, apply) {
+    const account = this.credential(id);
+    if (!account) return null;
+    const result = apply(account);
+    if (result.account) {
+      if (result.account.email !== account.email && this.findEmail(result.account.email)) return { conflict: true };
+      write("account", id, result.account);
+    }
+    return result;
   },
   session(token) {
     const session = token && read("session", token);
@@ -59,13 +79,32 @@ async function postgresStore() {
 
   return {
     async credential(id) {
-      const [row] = await sql`SELECT email, salt, hash FROM life_hub.hub_accounts WHERE id = ${id}`;
+      const [row] = await sql`SELECT id, email, salt, hash, profile FROM life_hub.hub_accounts WHERE id = ${id}`;
       return row;
     },
-    async register(id, { email, salt, hash }) {
-      const rows = await sql`INSERT INTO life_hub.hub_accounts (id, email, salt, hash)
-        VALUES (${id}, ${email}, ${salt}, ${hash}) ON CONFLICT DO NOTHING RETURNING id`;
+    async findEmail(email) {
+      const [row] = await sql`SELECT id, email, salt, hash, profile FROM life_hub.hub_accounts WHERE email = ${email}`;
+      return row;
+    },
+    async register(id, { email, salt, hash, profile }) {
+      const rows = await sql`INSERT INTO life_hub.hub_accounts (id, email, salt, hash, profile)
+        VALUES (${id}, ${email}, ${salt}, ${hash}, ${sql.json(profile)}) ON CONFLICT DO NOTHING RETURNING id`;
       return rows.length > 0;
+    },
+    async editAccount(id, apply) {
+      try {
+        return await sql.begin(async (db) => {
+          const [account] = await db`SELECT id, email, salt, hash, profile FROM life_hub.hub_accounts WHERE id = ${id} FOR UPDATE`;
+          if (!account) return null;
+          const result = apply(account);
+          if (result.account) await db`UPDATE life_hub.hub_accounts SET email = ${result.account.email},
+            profile = ${db.json(result.account.profile)} WHERE id = ${id}`;
+          return result;
+        });
+      } catch (error) {
+        if (error.code === "23505") return { conflict: true };
+        throw error;
+      }
     },
     async session(token) {
       if (!token) return null;

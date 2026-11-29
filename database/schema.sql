@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS life_hub.hub_accounts (
   salt text NOT NULL,
   hash text NOT NULL
 );
+ALTER TABLE life_hub.hub_accounts ADD COLUMN IF NOT EXISTS profile jsonb;
 
 CREATE TABLE IF NOT EXISTS life_hub.hub_sessions (
   token text PRIMARY KEY,

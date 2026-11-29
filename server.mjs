@@ -10,6 +10,8 @@ const staticFiles = {
   "/index.html": ["index.html", "text/html"],
   "/login.html": ["login.html", "text/html"],
   "/cadastro.html": ["cadastro.html", "text/html"],
+  "/confirmar-email.html": ["confirmar-email.html", "text/html"],
+  "/perfil.html": ["perfil.html", "text/html"],
   "/notificacoes.html": ["notificacoes.html", "text/html"],
   "/account.js": ["account.js", "text/javascript"],
   "/area.html": ["area.html", "text/html"],

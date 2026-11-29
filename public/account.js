@@ -129,6 +129,12 @@ const Hub = (() => {
       link.append(badge);
       nav.append(link);
     }
+    const menu = document.querySelector(".sidebar nav");
+    const profile = document.createElement("a");
+    profile.href = "/perfil.html";
+    profile.textContent = "Meu perfil";
+    if (location.pathname === "/perfil.html") profile.setAttribute("aria-current", "page");
+    menu.append(profile);
     const tools = document.createElement("div");
     tools.className = "account-tools";
     const status = document.createElement("span");
@@ -173,23 +179,69 @@ const Hub = (() => {
     refreshNotifications();
   }
 
+  async function setupProfile(form) {
+    const output = form.querySelector("[role=status]");
+    const pending = document.getElementById("pending-email");
+    const render = (profile) => {
+      for (const field of ["name", "birthday", "email"]) form.elements[field].value = profile[field];
+      pending.hidden = !profile.pendingEmail;
+      pending.textContent = profile.pendingEmail ? "Aguardando confirmação de " + profile.pendingEmail + "." : "";
+      form.elements.resend.hidden = pending.hidden;
+    };
+    const controls = [...form.querySelectorAll("button")];
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      controls.forEach((button) => { button.disabled = true; });
+      try {
+        const values = Object.fromEntries(new FormData(form));
+        const updated = await api("profile", "PUT", { ...values, resend: event.submitter === form.elements.resend });
+        render(updated);
+        output.textContent = updated.pendingEmail ? "Perfil salvo. Confirme o novo endereço pelo link enviado." : "Perfil salvo.";
+      } catch (error) {
+        output.textContent = error.message;
+        if ([502, 503].includes(error.status)) {
+          try { render(await api("profile")); } catch {}
+        }
+      }
+      finally {
+        form.elements.password.value = "";
+        controls.forEach((button) => { button.disabled = false; });
+      }
+    };
+    try { render(await api("profile")); }
+    catch (error) { output.textContent = error.message; }
+  }
+
   async function start() {
-    const form = document.querySelector("[data-auth]");
-    if (form) {
-      form.onsubmit = async (event) => {
-        event.preventDefault();
-        const submit = form.querySelector("button");
-        const output = form.querySelector("[role=status]");
-        submit.disabled = true;
-        try {
-          await api(form.dataset.auth, "POST", Object.fromEntries(new FormData(form)));
-          channel?.postMessage("session");
-          const candidate = new URLSearchParams(location.search).get("next") || "/";
-          const next = new URL(candidate, location.origin);
-          location.replace(next.origin === location.origin && ["/", "/index.html", "/area.html", "/notificacoes.html"].includes(next.pathname) ? next.href : "/");
-        } catch (error) { output.textContent = error.message; }
-        finally { submit.disabled = false; }
-      };
+    const forms = document.querySelectorAll("[data-auth]");
+    if (forms.length) {
+      const token = location.hash.slice(1);
+      if (token && document.querySelector("[data-auth=confirm-email]")) history.replaceState(null, "", location.pathname);
+      for (const form of forms) {
+        const mode = form.dataset.auth;
+        if (mode === "confirm-email") form.hidden = !token;
+        form.onsubmit = async (event) => {
+          event.preventDefault();
+          const submit = form.querySelector("button");
+          const output = form.querySelector("[role=status]");
+          submit.disabled = true;
+          try {
+            const data = Object.fromEntries(new FormData(form));
+            if (mode === "confirm-email") data.token = token;
+            await api(mode, "POST", data);
+            if (mode !== "login") {
+              form.reset();
+              output.textContent = mode === "confirm-email" ? "E-mail confirmado. Agora você pode entrar." : "Link enviado. Confira sua caixa de entrada e a pasta de spam.";
+              return;
+            }
+            channel?.postMessage("session");
+            const candidate = new URLSearchParams(location.search).get("next") || "/";
+            const next = new URL(candidate, location.origin);
+            location.replace(next.origin === location.origin && ["/", "/index.html", "/area.html", "/notificacoes.html", "/perfil.html"].includes(next.pathname) ? next.href : "/");
+          } catch (error) { output.textContent = error.message; }
+          finally { submit.disabled = false; }
+        };
+      }
       return;
     }
     try { snapshot = await api("data"); }
@@ -199,6 +251,8 @@ const Hub = (() => {
       return;
     }
     navigation();
+    const profile = document.getElementById("profile-form");
+    if (profile) await setupProfile(profile);
     window.addEventListener("beforeunload", (event) => {
       if (pending || failed) { event.preventDefault(); event.returnValue = ""; }
     });

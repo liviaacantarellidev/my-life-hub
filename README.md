@@ -31,7 +31,17 @@ Em **Independência financeira**, selecione o mês para lançar receitas e despe
 
 ## Dados pessoais
 
+### Confirmação de e-mail
+
+No cadastro, informe nome completo, e-mail e senha. Abra o link recebido, informe a senha da conta e confirme. Depois, use a página de login. O link expira em uma hora e cada reenvio substitui o link anterior.
+
+Em **Meu perfil**, é possível editar o nome e a data de nascimento opcional. Para alterar o endereço de e-mail, informe a senha atual e confirme pelo link enviado ao novo endereço. Até a confirmação, o endereço antigo continua sendo usado para entrar. As contas que já existiam antes desta atualização continuam com acesso e podem completar o perfil.
+
+Na Vercel, execute novamente `database/schema.sql` nos bancos de **Preview** e **Production** para adicionar o campo de perfil. Verifique um domínio remetente no Resend e defina `RESEND_API_KEY`, `EMAIL_FROM` (endereço no domínio verificado) e `APP_ORIGIN` (URL HTTPS da aplicação) nos respectivos ambientes. Para Preview, também é possível usar o endereço da branch fornecido por `VERCEL_BRANCH_URL` quando a Vercel disponibiliza essa variável. Use uma base de teste separada e faça novo deploy depois de mudar as variáveis. Localmente, a configuração também é necessária para enviar e-mails reais.
+
 As edições ficam no servidor, vinculadas à conta. Fotos de exemplo e fontes tipográficas são carregadas de serviços externos.
+
+### Importação de registros antigos
 
 Para trazer os dados da versão anterior:
 
