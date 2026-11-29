@@ -1,0 +1,90 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f4ef">
+<meta name="description" content="Seu espaço pessoal para visualizar sonhos, organizar prioridades e planejar a rotina.">
+<title>My Life Hub | Minha Vida Organizada</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="area.css">
+<script src="home.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<aside class="sidebar">
+  <a class="brand" href="#inicio"><span class="brand-icon">✦</span><span>My Life Hub<small>Meu espaço pessoal</small></span></a>
+  <nav aria-label="Navegação principal">
+    <a href="#inicio"><span>⌂</span> Início</a>
+    <a href="#visao"><span>✧</span> Vision Board</a>
+    <a href="#atalhos"><span>▤</span> Minhas páginas</a>
+    <a href="#resumo"><span>◫</span> Visão geral</a>
+    <a href="#foco"><span>◎</span> Foco atual</a>
+    <a href="#planejamento"><span>▦</span> Planejamento</a>
+    <a href="#mural"><span>♡</span> Mural</a>
+  </nav>
+  <button class="ai-nav" type="button" data-action="gemini"><span>✦</span> Perguntar ao Gemini</button>
+</aside>
+<main id="inicio">
+  <header class="top"><span>Meu espaço <b> / </b> Início</span><time id="today"></time></header>
+  <section class="hero" aria-labelledby="hero-title">
+    <div><p class="hero-label">MINHA VIDA ORGANIZADA</p><h1 id="hero-title">My Life Hub<span> ✧</span></h1><p>Construindo, um dia de cada vez, a vida que eu quero viver.</p></div>
+  </section>
+  <div class="home-tools filters"><button type="button" data-action="search-home">Buscar</button><button type="button" data-action="capture">+ Capturar</button><button type="button" data-action="home-settings">Personalizar início</button><button id="discreet-home" type="button" data-action="toggle-discreet">◉ Ocultar resumos</button></div>
+  <div id="home-sections">
+  <section id="hoje" class="section"><div class="section-head"><h2>Hoje</h2></div><div class="filters"><a href="area.html?area=0&new=1">Adicionar despesa</a><button type="button" data-action="tasks">Nova tarefa</button><a href="area.html?area=6&new=1">Criar viagem</a></div><div id="today-items"></div></section>
+  <section id="visao" class="section">
+    <div class="section-head vision-head">
+      <div><h2>My Vision Board <span>✧</span></h2><p>Minha vida dos sonhos</p></div>
+      <div class="vision-actions">
+        <button id="customize-vision" type="button" data-action="customize-vision">Personalizar Vision Board</button>
+        <button type="button" data-action="vision">+ Novo card</button>
+      </div>
+    </div>
+    <div class="vision-grid" id="vision-items"></div>
+  </section>
+  <section id="atalhos" class="section">
+    <div class="section-head"><div><h2>Explore My World</h2><p>Minhas páginas e recursos</p></div><button type="button" data-action="links">+ Adicionar link</button></div>
+    <div id="link-items" class="items-grid"></div>
+  </section>
+  <section id="resumo" class="section" hidden>
+    <div class="section-head"><h2>Life Overview</h2></div><div id="overview-items" class="items-grid"></div>
+  </section>
+  <section id="foco" class="section">
+    <div class="section-head"><h2>My Current Focus</h2><button type="button" data-action="focus">Editar foco</button></div>
+    <div class="focus-grid" id="focus-items"></div>
+  </section>
+  <section id="planejamento" class="section">
+    <div class="section-head"><div><h2>My Planning Space</h2><p>Minhas tarefas e próximos passos</p></div><button type="button" data-action="tasks">+ Nova tarefa</button></div>
+    <div id="planning-links" class="chips"></div>
+    <div class="filters" aria-label="Filtrar tarefas">
+      <button type="button" data-action="week-review">Revisão semanal</button><button type="button" data-filter="today" aria-pressed="false">Hoje</button><button type="button" data-filter="week" aria-pressed="false">Semana</button><button type="button" data-filter="undated" aria-pressed="false">Sem data</button><button data-filter="upcoming" type="button" aria-pressed="true">Próximas</button><button data-filter="all" type="button" aria-pressed="false">Todas</button><button data-filter="done" type="button" aria-pressed="false">Concluídas</button>
+    </div>
+    <div id="task-items" class="task-list"></div>
+  </section>
+  <section id="mural" class="section">
+    <div class="section-head"><h2>Little Reminders</h2><button type="button" data-action="notes">+ Novo lembrete</button></div>
+    <div id="note-items" class="items-grid"></div>
+  </section>
+  <section id="entrada" class="section"><div class="section-head"><h2>Caixa de entrada</h2><button type="button" data-action="capture">+ Capturar</button></div><div id="inbox-items" class="task-list"></div></section>
+  </div>
+</main>
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <div class="dialog-head"><h2 id="dialog-title"></h2><button type="button" data-action="close" aria-label="Fechar">×</button></div>
+  <form id="editor"></form>
+</dialog>
+<dialog id="vision-settings" aria-labelledby="vision-settings-title">
+  <div class="dialog-head">
+    <h2 id="vision-settings-title">Personalizar Vision Board</h2>
+    <form method="dialog"><button aria-label="Fechar">×</button></form>
+  </div>
+  <section aria-labelledby="hidden-cards-title">
+    <h3 id="hidden-cards-title">Cards ocultos</h3>
+    <div id="hidden-vision-items" class="hidden-vision-items"></div>
+  </section>
+</dialog>
+<dialog id="home-dialog" aria-labelledby="home-dialog-title"><div class="dialog-head"><h2 id="home-dialog-title"></h2><form method="dialog"><button aria-label="Fechar">×</button></form></div><div id="home-dialog-content" class="task-list"></div></dialog>
+<nav class="mobile-home-nav" aria-label="Atalhos no celular"><a href="#inicio">Início</a><a href="#planejamento">Planejamento</a><button type="button" data-action="capture">+ Capturar</button></nav>
+<div id="feedback" role="status"></div>
+</body>
+</html>

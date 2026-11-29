@@ -1,0 +1,31 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f4ef">
+<title>My Life Hub</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="area.css">
+<script src="travel.js" defer></script>
+<script src="finance.js" defer></script>
+<script src="modules.js" defer></script>
+<script src="area.js" defer></script>
+</head>
+<body>
+<aside class="sidebar module-sidebar"><a class="brand" href="./"><span class="brand-icon">✦</span> My Life Hub</a><nav aria-label="Navegação do módulo"><a href="./">Início</a><a href="./#visao">Vision Board</a><a href="./#planejamento">Planejamento</a><a href="area.html?area=0">Finanças</a><a href="area.html?area=6">Viagens</a></nav></aside>
+<main class="area-main">
+  <header class="area-bar"><a class="brand" href="./#visao"><span class="brand-icon">✦</span> My Life Hub</a><a href="./#visao">Voltar ao Vision Board</a></header>
+  <section class="area-cover" id="area-cover" aria-labelledby="area-title">
+    <span id="area-icon" aria-hidden="true"></span><h1 id="area-title"></h1><p id="area-description"></p>
+  </section>
+  <div id="area-content"></div>
+</main>
+<dialog id="area-dialog" aria-labelledby="area-dialog-title">
+  <div class="dialog-head"><h2 id="area-dialog-title"></h2><form method="dialog"><button aria-label="Fechar">×</button></form></div>
+  <form id="area-form"></form>
+</dialog>
+<dialog id="module-ai-dialog" aria-labelledby="module-ai-title"><div class="dialog-head"><h2 id="module-ai-title">Perguntar ao Gemini</h2><form method="dialog"><button aria-label="Fechar">×</button></form></div><form id="module-ai-form"><label>Pergunta<textarea name="question" required maxlength="3000"></textarea></label><label class="focus-task"><input name="allow" type="checkbox" required> Autorizo enviar os registros desta página ou do período financeiro selecionado nesta pergunta.</label><button type="submit" class="primary">Perguntar</button></form><div id="module-ai-answer" class="answer" role="status"></div></dialog>
+<div id="feedback" role="status"></div>
+</body>
+</html>
