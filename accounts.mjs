@@ -66,6 +66,9 @@ export async function handleAccount(request, response, path, json, hosted) {
     return error(415, "Formato inválido.");
   }
   try {
+    if (path === "/api/data" && method === "GET" && !sessionKey(request)) {
+      return error(401, "Entre na sua conta.");
+    }
     const store = await getStore(hosted);
     const now = Date.now();
     const address = (hosted && request.headers["x-vercel-forwarded-for"]) || request.socket?.remoteAddress || "unknown";
@@ -190,6 +193,9 @@ export async function handleAccount(request, response, path, json, hosted) {
     return json(response, 200, { ok: true, versions: result.snapshot?.versions });
   } catch (cause) {
     if (cause.emailDelivery) return error(cause.status, "Não foi possível enviar o link. Você pode solicitar o reenvio.");
+    if (cause.code === "42P01" || cause.code === "3F000" || cause.code === "42703") {
+      return error(503, "O banco ainda precisa do script database/schema.sql atualizado.");
+    }
     if (!cause.status) console.error(cause.code || cause.name);
     return error(cause.status || 500, cause.status === 413 ? "Os dados excedem o limite desta hospedagem." : cause.status === 503 ? "Configure DATABASE_URL para usar o painel nesta hospedagem." : cause.status ? "Não foi possível ler os dados." : "O servidor não conseguiu concluir a operação.");
   }

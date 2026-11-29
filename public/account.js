@@ -258,7 +258,18 @@ const Hub = (() => {
     try { snapshot = await api("data"); }
     catch (error) {
       if (error.status === 401) return login();
-      document.body.textContent = "Não foi possível abrir o painel. Confira a conexão com o servidor e recarregue.";
+      document.body.className = "auth-page";
+      const card = document.createElement("main");
+      card.className = "auth-card";
+      const heading = document.createElement("h1");
+      heading.textContent = "Painel indisponível";
+      const detail = document.createElement("p");
+      detail.textContent = error.status ? error.message : "Confira a conexão com o servidor e tente de novo.";
+      const retry = document.createElement("button");
+      retry.textContent = "Tentar novamente";
+      retry.onclick = () => location.reload();
+      card.append(heading, detail, retry);
+      document.body.replaceChildren(card);
       return;
     }
     navigation();
