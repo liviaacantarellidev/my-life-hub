@@ -8,10 +8,9 @@
 <title>My Life Hub | Minha Vida Organizada</title>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="area.css">
-<script src="home.js" defer></script>
-<script src="app.js" defer></script>
+<script src="account.js" defer></script>
 </head>
-<body>
+<body class="account-loading" data-scripts="home.js app.js">
 <aside class="sidebar">
   <a class="brand" href="#inicio"><span class="brand-icon">✦</span><span>My Life Hub<small>Meu espaço pessoal</small></span></a>
   <nav aria-label="Navegação principal">
@@ -32,7 +31,7 @@
   </section>
   <div class="home-tools filters"><button type="button" data-action="search-home">Buscar</button><button type="button" data-action="capture">+ Capturar</button><button type="button" data-action="home-settings">Personalizar início</button><button id="discreet-home" type="button" data-action="toggle-discreet">◉ Ocultar resumos</button></div>
   <div id="home-sections">
-  <section id="hoje" class="section"><div class="section-head"><h2>Hoje</h2></div><div class="filters"><a href="area.html?area=0&new=1">Adicionar despesa</a><button type="button" data-action="tasks">Nova tarefa</button><a href="area.html?area=6&new=1">Criar viagem</a></div><div id="today-items"></div></section>
+  <section id="hoje" class="section"><div class="section-head"><h2>Hoje</h2></div><div class="filters"><a href="area.html?area=0&new=1">Adicionar despesa</a><button type="button" data-action="tasks">Nova tarefa</button></div></section>
   <section id="visao" class="section">
     <div class="section-head vision-head">
       <div><h2>My Vision Board <span>✧</span></h2><p>Minha vida dos sonhos</p></div>

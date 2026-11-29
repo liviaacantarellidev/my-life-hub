@@ -3,7 +3,7 @@
 const homeAreaNames = ["Finanças", "Estudos", "Carreira", "Casa", "Relacionamentos", "Saúde", "Viagens", "Desenvolvimento pessoal"];
 const homeSections = { hoje: "Hoje", visao: "Vision Board", atalhos: "Minhas páginas", resumo: "Visão geral", foco: "Foco atual", planejamento: "Planejamento", mural: "Mural", entrada: "Caixa de entrada" };
 function homeRead(key) {
-  try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; }
+  return Hub.read(key, {});
 }
 function homePreferences() {
   return state.preferences ??= { order: [], collapsed: [], mode: "Confortável" };
@@ -76,9 +76,6 @@ function renderHomeExtras() {
     content.append(section);
   }
   content.classList.toggle("planning-first", Boolean(prefs.planningFirst));
-  const today = localDate();
-  const todayItems = [...hubTasks(), ...moduleRecords()].filter((row) => !row.done && row.due && (row.due === today || row.due >= today && ["Lançamento", "Reserva", "Tarefa de viagem", "Transporte", "Hospedagem"].includes(row.type))).sort((a,b)=>a.due.localeCompare(b.due)).slice(0, 10);
-  $("today-items").replaceChildren(homeList(todayItems, "Tudo em dia por aqui."));
   const inbox = state.inbox || [];
   $("inbox-items").replaceChildren(...(inbox.length ? inbox.map((item) => {
     const row = el("div", null, { class: "task-row" });

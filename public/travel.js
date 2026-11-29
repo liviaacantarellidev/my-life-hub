@@ -124,7 +124,7 @@ function settleTravelCost(trip, row) {
       delete prior.tripId;
       delete prior.travelCostId;
     }
-    localStorage.setItem("my-life-hub-area-v1:0", JSON.stringify(ledger));
+    Hub.stage("my-life-hub-area-v1:0", ledger);
     row.financeId = tx.id;
     row.paid = tx.amount;
   }, undefined, { validate: (values) => !values.existing && (!values.paid || !values.date)
@@ -335,7 +335,7 @@ function tripDetail(section, trip) {
           const hub = read("my-life-hub-v1", {});
           const notes = hub.notes ??= [];
           if (!notes.some((note) => note.tripMemory === row.id)) notes.push({ id: newId(), tripMemory: row.id, title: row.title, category: "Memória de viagem", body: row.detail, image: row.image });
-          localStorage.setItem("my-life-hub-v1", JSON.stringify(hub));
+          Hub.stage("my-life-hub-v1", hub);
           feedback("Memória guardada no mural.");
           draw(false);
         }));

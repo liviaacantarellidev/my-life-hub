@@ -1,0 +1,11 @@
+{
+  "name": "my-life-hub",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs",
+    "db:setup": "node database/setup.mjs"
+  },
+  "dependencies": {
+    "postgres": "3.4.8"
+  }
+}
