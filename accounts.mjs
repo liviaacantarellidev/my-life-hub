@@ -130,11 +130,11 @@ export async function handleAccount(request, response, path, json, hosted) {
     const account = await store.session(token);
     if (!account) return error(401, "Entre na sua conta.");
     if (path === "/api/profile") {
+      if (request.headers["x-hub-account"] !== account) return error(409, "A conta mudou. Reabra o painel.");
       const current = await store.credential(account);
       const profile = (record) => ({ email: record.email, name: record.profile?.name || "", birthday: record.profile?.birthday || "", pendingEmail: record.profile?.pending?.kind === "change" ? record.profile.pending.email : "" });
       if (method === "GET") return json(response, 200, profile(current));
       if (method !== "PUT") return error(405, "Método inválido.");
-      if (request.headers["x-hub-account"] !== account) return error(409, "A conta mudou. Reabra o painel.");
       const input = await body(request, 16 * 1024);
       if (await store.session(token) !== account) return error(401, "Entre na sua conta.");
       const name = cleanName(input?.name), birthday = input?.birthday, email = normalizeEmail(input?.email);

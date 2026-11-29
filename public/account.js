@@ -15,10 +15,11 @@ const Hub = (() => {
   async function api(path, method = "GET", body) {
     const response = await fetch("/api/" + path, {
       method,
-      ...(body === undefined ? {} : { body: JSON.stringify(body), headers: {
-        "Content-Type": "application/json",
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      headers: {
+        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
         ...(snapshot ? { "X-Hub-Account": snapshot.account } : {})
-      } })
+      }
     });
     const result = await response.json().catch(() => null);
     if (!response.ok || !result) {
@@ -215,8 +216,18 @@ const Hub = (() => {
   async function start() {
     const forms = document.querySelectorAll("[data-auth]");
     if (forms.length) {
-      const token = location.hash.slice(1);
-      if (token && document.querySelector("[data-auth=confirm-email]")) history.replaceState(null, "", location.pathname);
+      let token = "";
+      const confirmation = document.querySelector("[data-auth=confirm-email]");
+      if (confirmation) {
+        const readToken = () => {
+          if (!location.hash) return;
+          token = location.hash.slice(1);
+          confirmation.hidden = false;
+          history.replaceState(null, "", location.pathname);
+        };
+        readToken();
+        window.addEventListener("hashchange", readToken);
+      }
       for (const form of forms) {
         const mode = form.dataset.auth;
         if (mode === "confirm-email") form.hidden = !token;
