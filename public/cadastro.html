@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadastro | My Life Hub</title>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/area.css">
+<script src="/account.js" defer></script>
+</head>
+<body class="auth-page">
+<main class="auth-card">
+<p class="brand"><span class="brand-icon" aria-hidden="true">✦</span> My Life Hub</p>
+<h1>Criar conta</h1>
+<form method="post" data-auth="register">
+<label>Nome completo <input name="name" autocomplete="name" maxlength="150" required></label>
+<label>E-mail <input name="email" type="email" autocomplete="username" maxlength="254" required></label>
+<label>Senha (mínimo de 12 caracteres) <input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label>
+<button class="primary">Criar conta</button>
+<p role="status"></p>
+</form>
+<a href="/login.html">Já tenho uma conta</a>
+<p><a href="/confirmar-email.html">Reenviar link de confirmação</a></p>
+</main>
+</body>
+</html>

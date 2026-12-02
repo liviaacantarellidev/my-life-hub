@@ -2,11 +2,18 @@
 import { createReadStream } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
+import { accountId, handleAccount } from "./accounts.mjs";
 
 const publicDir = fileURLToPath(new URL("./public/", import.meta.url));
 const staticFiles = {
   "/": ["index.html", "text/html"],
   "/index.html": ["index.html", "text/html"],
+  "/login.html": ["login.html", "text/html"],
+  "/cadastro.html": ["cadastro.html", "text/html"],
+  "/confirmar-email.html": ["confirmar-email.html", "text/html"],
+  "/perfil.html": ["perfil.html", "text/html"],
+  "/notificacoes.html": ["notificacoes.html", "text/html"],
+  "/account.js": ["account.js", "text/javascript"],
   "/area.html": ["area.html", "text/html"],
   "/area.css": ["area.css", "text/css"],
   "/travel.js": ["travel.js", "text/javascript"],
@@ -71,14 +78,20 @@ async function gemini(request, response) {
   }
 }
 
-export const server = createServer(async (request, response) => {
+export async function handleRequest(request, response, { hosted = Boolean(process.env.VERCEL || process.env.VERCEL_ENV) } = {}) {
   const path = new URL(request.url || "/", "http://localhost").pathname;
   response.setHeader("X-Content-Type-Options", "nosniff");
   if (path === "/api/gemini" && request.method === "POST") {
-    try { await gemini(request, response); }
+    try {
+      const account = await accountId(request, hosted);
+      if (!account) return json(response, 401, { error: "Entre na sua conta." });
+      if (request.headers["x-hub-account"] !== account) return json(response, 409, { error: "A conta mudou. Reabra o painel." });
+      await gemini(request, response);
+    }
     catch { if (!response.headersSent) json(response, 400, { error: "A consulta foi interrompida." }); }
     return;
   }
+  if (path.startsWith("/api/")) return handleAccount(request, response, path, json, hosted);
   if (!["GET", "HEAD"].includes(request.method) || !Object.hasOwn(staticFiles, path)) {
     return json(response, 404, { error: "Página não encontrada." });
   }
@@ -86,11 +99,13 @@ export const server = createServer(async (request, response) => {
   const stream = createReadStream(join(publicDir, file));
   stream.once("error", () => json(response, 404, { error: "Arquivo não encontrado." }));
   stream.once("open", () => {
-    response.writeHead(200, { "Content-Type": type + "; charset=utf-8" });
+    response.writeHead(200, { "Content-Type": type + "; charset=utf-8", "Cache-Control": "no-cache" });
     if (request.method === "HEAD") { stream.destroy(); response.end(); }
     else stream.pipe(response);
   });
-});
+}
+
+export const server = createServer(handleRequest);
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT || 3000);

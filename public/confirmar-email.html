@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Confirmar e-mail | My Life Hub</title>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/area.css">
+<script src="/account.js" defer></script>
+</head>
+<body class="auth-page">
+<main class="auth-card">
+<h1>Confirmar e-mail</h1>
+<form method="post" data-auth="confirm-email" hidden>
+<label>Senha da conta <input name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" required></label>
+<button class="primary">Confirmar meu e-mail</button>
+<p role="status"></p>
+</form>
+<h2>Reenviar link de cadastro</h2>
+<form method="post" data-auth="resend">
+<label>E-mail <input name="email" type="email" autocomplete="username" maxlength="254" required></label>
+<label>Senha <input name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" required></label>
+<button>Reenviar link</button>
+<p role="status"></p>
+</form>
+<p>Para reenviar o link de troca de endereço, entre e abra Meu perfil.</p>
+<a href="/login.html">Voltar para entrar</a>
+</main>
+</body>
+</html>

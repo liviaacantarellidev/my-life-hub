@@ -56,8 +56,7 @@ const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "
 const monthFormat = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" });
 const money = (value) => currency.format((value || 0) / 100);
 function read(key, fallback) {
-  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
-  catch { return fallback; }
+  return Hub.read(key, fallback);
 }
 function el(tag, value, className) {
   const node = document.createElement(tag);
@@ -112,10 +111,7 @@ function feedback(text) {
   feedbackTimer = setTimeout(() => { $("feedback").textContent = ""; }, 4000);
 }
 function save() {
-  try {
-    localStorage.setItem(key, JSON.stringify(data));
-    feedback("Alterações salvas.");
-  } catch { feedback("O navegador não conseguiu salvar. As alterações valem nesta sessão."); }
+  Hub.stage(key, data);
   render();
 }
 function editor(title, fields, record, onSave, onDelete, options = {}) {

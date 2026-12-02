@@ -20,7 +20,7 @@ let state = {
   links: [], tasks: [], notes: [], focus: {}
 };
 try {
-  const saved = JSON.parse(localStorage.getItem(key));
+  const saved = Hub.read(key, null);
   if (saved) state = { ...state, ...saved };
 } catch {
   // Defaults allow the dashboard to open if local storage is unavailable.
@@ -76,12 +76,7 @@ function say(message) {
   feedbackTimer = setTimeout(() => { $("feedback").textContent = ""; }, 3500);
 }
 function save() {
-  try {
-    localStorage.setItem(key, JSON.stringify(state));
-    say("Alterações salvas.");
-  } catch {
-    say("O navegador não conseguiu salvar. As alterações valem para esta sessão.");
-  }
+  Hub.stage(key, state);
   render();
 }
 function localDate() {
@@ -324,12 +319,7 @@ async function askGemini(form, data) {
   submit.disabled = true;
   answer.textContent = "Consultando Gemini…";
   try {
-    const response = await fetch("/api/gemini", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question: String(data.get("question")).trim(), context, today: localDate() })
-    });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok || !result.text) throw new Error(result.error || "Ative o servidor opcional com a chave do Gemini para usar este recurso.");
+    const result = await Hub.ask({ question: String(data.get("question")).trim(), context, today: localDate() });
     answer.textContent = result.text;
     if (editor.review && sections.includes("tasks")) answer.append(button("Escolher tarefas para o Foco", "accept-review"));
     sections.forEach((source) => {
@@ -416,10 +406,6 @@ function highlightSection(section) {
   });
 }
 window.addEventListener("hashchange", markSection);
-window.addEventListener("storage", (event) => {
-  if (event.key === key && event.newValue) { try { state = { ...state, ...JSON.parse(event.newValue) }; } catch {} }
-  if (event.key === key || event.key?.startsWith("my-life-hub-area-v1:")) render();
-});
 $("today").dateTime = localDate();
 $("today").textContent = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
 render();

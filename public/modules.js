@@ -76,7 +76,7 @@ function recordCard(section, record, projectList = true) {
     actions.append(button("Fixar como meta do mês", () => {
       const hub = read("my-life-hub-v1", {});
       hub.monthGoal = { id: record.id, area: id };
-      localStorage.setItem("my-life-hub-v1", JSON.stringify(hub));
+      Hub.stage("my-life-hub-v1", hub);
       feedback("Meta vinculada ao Foco atual.");
     }));
   }
@@ -171,9 +171,7 @@ function areaAssistant() {
     try {
       const [start, end] = finance ? financeRange || monthBounds(selectedMonth) : ["", ""];
       const source = finance ? { start, end, transactions: financeRows().filter((row) => row.date >= start && row.date <= end) } : trip || data.sections;
-      const res = await fetch("/api/gemini", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: form.elements.question.value, context: { "Módulo selecionado": source } }) });
-      const payload = await res.json().catch(() => ({}));
-      if (!res.ok || !payload.text) throw Error(payload.error || "Ative o servidor Node e configure GEMINI_API_KEY.");
+      const payload = await Hub.ask({ question: form.elements.question.value, context: { "Módulo selecionado": source } });
       answer.textContent = payload.text;
       if (trip) answer.append(moduleLink(trip.title, travelUrl(trip)));
       else if (finance) for (const row of source.transactions.slice(0, 12)) answer.append(moduleLink(row.title, "area.html?area=0&tx=" + encodeURIComponent(row.id)));

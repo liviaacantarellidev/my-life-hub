@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meu perfil | My Life Hub</title>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/area.css">
+<script src="/account.js" defer></script>
+</head>
+<body class="account-loading">
+<aside class="sidebar"><a class="brand" href="/"><span class="brand-icon">✦</span> My Life Hub</a>
+<nav aria-label="Navegação principal"><a href="/">Início</a><a href="/area.html?area=0">Finanças</a><a href="/area.html?area=6">Viagens</a></nav></aside>
+<main class="notifications">
+<h1>Meu perfil</h1>
+<form id="profile-form" method="post" style="max-width: 34rem">
+<label>Nome completo <input name="name" autocomplete="name" required maxlength="150"></label>
+<label>Data de nascimento (opcional) <input name="birthday" type="date" autocomplete="bday"></label>
+<label>E-mail <input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+<p id="pending-email" hidden></p>
+<label>Senha atual para trocar o e-mail <input name="password" type="password" autocomplete="current-password" maxlength="128"></label>
+<div class="filters"><button class="primary" type="submit">Salvar perfil</button><button type="submit" name="resend" hidden>Reenviar link</button></div>
+<p role="status"></p>
+</form>
+</main>
+</body>
+</html>

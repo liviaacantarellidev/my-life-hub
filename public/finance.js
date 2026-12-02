@@ -2,6 +2,7 @@
 
 let financeRange = null;
 let financeCategory = "";
+let financePaidOnly = false;
 const financeQuery = new URLSearchParams(location.search);
 const settled = (row) => ["Realizado", "Pago", "Recebido"].includes(row.status);
 function monthBounds(value) {
@@ -94,7 +95,7 @@ function financePeriod() {
   return block;
 }
 function transactionEditor(record, defaultKind = "Despesa") {
-  const priorDate = record?.date;
+  const source = record && Object.values(data.months).find((month) => month.transactions?.includes(record));
   const trips = financeTrips();
   const choices = new Map(trips.map((trip) => [trip.title + " · " + trip.id, trip.id]));
   const fields = [titleField("Descrição"), field("kind", "Tipo", ["Despesa", "Receita", "Transferência"], true),
@@ -114,19 +115,16 @@ function transactionEditor(record, defaultKind = "Despesa") {
     attrs.invoicePayment = attrs.method === "Pagamento de fatura";
     const count = record ? 1 : Math.min(120, Number(parts || repeat || 1));
     const isSplit = Number(parts) > 1 && !record;
-    if (record) {
-      const source = financeMonth(priorDate.slice(0, 7));
-      source.transactions.splice(source.transactions.indexOf(record), 1);
-    }
+    if (source) source.transactions.splice(source.transactions.indexOf(record), 1);
     for (let index = 0; index < count; index++) {
       const date = shiftDate(attrs.date, index);
       const amount = isSplit ? Math.floor(attrs.amount / count) + (index < attrs.amount % count ? 1 : 0) : attrs.amount;
       const title = isSplit ? attrs.title + " (" + (index + 1) + "/" + count + ")" : attrs.title;
-      financeMonth(date.slice(0, 7)).transactions.push({ ...(record || {}), ...attrs, date, amount, title, id: record?.id || newId(), status: index ? "Previsto" : attrs.status, received: index ? "" : attrs.received });
+      const installment = isSplit ? (index + 1) + "/" + count : record?.installment || record?.title.match(/\((\d+\/\d+)\)$/)?.[1];
+      financeMonth(date.slice(0, 7)).transactions.push({ ...(record || {}), ...attrs, date, amount, title, installment, id: record?.id || newId(), status: index ? "Previsto" : attrs.status, received: index ? "" : attrs.received });
     }
   }, record ? () => {
-    const month = financeMonth(priorDate.slice(0, 7));
-    month.transactions.splice(month.transactions.indexOf(record), 1);
+    source.transactions.splice(source.transactions.indexOf(record), 1);
   } : undefined, {
     suggestions: [...categories, "Viagens"],
     setup: (form) => {
@@ -220,15 +218,24 @@ function financeLine(points, interval) {
   box.append(legend, svg, detail);
   return box;
 }
-function financePie(totals, expense) {
+function financePie(totals) {
   const box = el("article", null, "item finance-chart");
-  box.append(el("h3", "Despesas por categoria"));
+  const toggle = button("Apenas despesas pagas", () => {
+    financePaidOnly = !financePaidOnly;
+    financeCategory = "";
+    render();
+    $("finance-paid-only").focus();
+  });
+  toggle.id = "finance-paid-only";
+  toggle.setAttribute("aria-pressed", String(financePaidOnly));
+  box.append(el("h3", "Despesas por categoria"), toggle);
+  const expense = [...totals.values()].reduce((sum, value) => sum + value, 0);
   if (!expense || !totals.size) {
-    box.append(el("p", "Nenhuma despesa paga neste período", "empty"));
+    box.append(el("p", financePaidOnly ? "Nenhuma despesa paga neste período." : "Nenhuma despesa neste período.", "empty"));
     return box;
   }
   const colors = ["#a85c6e", "#477e69", "#ab743d", "#6f6594", "#4d7892", "#aa6e60", "#8c8444", "#87637d"];
-  const svg = chartSvg("0 0 180 180", "Participação de cada categoria nas despesas pagas");
+  const svg = chartSvg("0 0 180 180", "Distribuição das despesas por categoria");
   const legend = el("ul", null, "pie-legend");
   let angle = -Math.PI / 2;
   const coord = (value) => [90 + 83 * Math.cos(value), 90 + 83 * Math.sin(value)];
@@ -270,23 +277,32 @@ function financeContent() {
   const rows = financeRows().filter((row) => row.date >= start && row.date <= end);
   const opening = (month.opening || 0) + sumTransactions(month.transactions.filter((row) => row.date < start), "Receita", true) - sumTransactions(month.transactions.filter((row) => row.date < start), "Despesa", true);
   const income = sumTransactions(rows, "Receita", true), expense = sumTransactions(rows, "Despesa", true);
+  const totalIncome = sumTransactions(rows, "Receita"), totalExpense = sumTransactions(rows, "Despesa");
   const summary = pane("Resumo financeiro", "Editar saldo inicial", () => editor("Editar mês", [field("opening", "Saldo inicial de " + selectedMonth + " em R$", "signedMoney"), detail("Anotações do mês")], { opening: month.opening, detail: month.notes }, (value) => {
     Object.assign(financeMonth(selectedMonth), { opening: value.opening, notes: value.detail });
   }));
-  const metrics = el("div", null, "area-totals");
-  for (const [label, value] of [["Saldo inicial", opening], ["Receitas realizadas", income], ["Despesas realizadas", expense], ["Saldo atual", opening + income - expense], ["Saldo projetado", opening + sumTransactions(rows, "Receita") - sumTransactions(rows, "Despesa")]]) {
-    const metric = el("article", null, "item");
+  const metrics = el("div", null, "finance-metrics");
+  const periodLabel = financeRange ? "do período" : "do mês";
+  for (const [label, value, description, className] of [
+    ["Saldo atual", opening + income - expense, "Lançamentos realizados", "finance-balance"],
+    ["Saldo projetado", opening + totalIncome - totalExpense, "Realizados e previstos", "finance-projection"],
+    ["Receitas " + periodLabel, totalIncome, "Recebido " + money(income) + " · Pendente " + money(totalIncome - income)],
+    ["Despesas " + periodLabel, totalExpense, "Pago " + money(expense) + " · Pendente " + money(totalExpense - expense)]
+  ]) {
+    const metric = el("article", null, className);
     metric.append(el("small", label), el("strong", money(value), value < 0 ? "area-negative" : undefined));
+    metric.append(el("small", description));
     metrics.append(metric);
   }
-  summary.append(rows.length || month.opening ? metrics : el("p", "Sem lançamentos para este período.", "empty"));
+  summary.append(metrics, el("p", "Saldo inicial " + money(opening), "finance-opening"));
   if (month.notes) summary.append(el("p", month.notes, "area-note"));
   const move = pane("Lançamentos");
   const today = monthKey(new Date()) + "-" + String(new Date().getDate()).padStart(2, "0");
   const pending = rows.filter((row) => row.kind === "Despesa" && !settled(row)).sort((a, b) => a.date.localeCompare(b.date));
   const due = pane("Contas a pagar");
   due.append(table(["Vencimento", "Descrição", "Valor", "Ações"], pending.map((row) => [dateText(row.date), row.title + (row.date < today ? " · vencida" : ""), money(row.amount), button("Editar", () => transactionEditor(row))]), "Nenhuma conta a pagar no período."));
-  const shown = rows.filter((row) => !financeCategory || row.kind === "Despesa" && settled(row) && !row.invoicePayment && (row.category || "Outros") === financeCategory).sort((a, b) => a.date.localeCompare(b.date));
+  const chartExpenses = rows.filter((row) => row.kind === "Despesa" && !row.invoicePayment && (!financePaidOnly || settled(row)));
+  const shown = (financeCategory ? chartExpenses.filter((row) => (row.category || "Outros") === financeCategory) : rows).sort((a, b) => a.date.localeCompare(b.date));
   if (financeCategory) {
     const active = el("div", null, "filters");
     const clear = button("Limpar filtro", () => { financeCategory = ""; render(); $("finance-movements")?.focus(); });
@@ -305,7 +321,7 @@ function financeContent() {
   }), "Nenhum lançamento nesta categoria."));
 
   const categoryTotals = new Map();
-  for (const row of rows.filter((item) => item.kind === "Despesa" && settled(item) && !item.invoicePayment)) categoryTotals.set(row.category || "Outros", (categoryTotals.get(row.category || "Outros") || 0) + row.amount);
+  for (const row of chartExpenses) categoryTotals.set(row.category || "Outros", (categoryTotals.get(row.category || "Outros") || 0) + row.amount);
   const chartGrid = el("div", null, "finance-charts");
   const rangeMonths = [...new Set([start.slice(0, 7), ...Object.keys(data.months).filter((key) => key >= start.slice(0, 7) && key <= end.slice(0, 7)), end.slice(0, 7)])].sort();
   const months = financeRange ? rangeMonths : Array.from({length: 6}, (_, index) => shiftMonth(selectedMonth, index - 5));
@@ -319,7 +335,7 @@ function financeContent() {
   const points = comparisons.some((item) => item.entries.length || item.opening)
     ? comparisons.map(({label, entries, opening}) => ({label, values: [opening + sumTransactions(entries, "Receita", true) - sumTransactions(entries, "Despesa", true), opening + sumTransactions(entries, "Receita") - sumTransactions(entries, "Despesa")]}))
     : [];
-  chartGrid.append(financeLine(points, interval), financePie(categoryTotals, expense));
+  chartGrid.append(financeLine(points, interval), financePie(categoryTotals));
   const normalize = (value) => value?.trim().toLocaleLowerCase("pt-BR") || "";
   const editBudget = (record) => editor(record ? "Editar orçamento" : "Novo orçamento", financial.budgets, record || {}, (value) => {
     if (record) {
